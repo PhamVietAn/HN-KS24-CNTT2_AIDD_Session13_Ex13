@@ -56,4 +56,31 @@ describe('Booking API safety', () => {
     });
     assert.equal(moved.status, 409);
   });
+
+  it('keeps the original time when the new start is at or before the current time', async (t) => {
+    // 03:00 UTC is 10:00 in Vietnam. Freeze only this server's clock.
+    const clock = `import {mock} from 'node:test';
+      mock.timers.enable({apis: ['Date'], now: Date.parse('2030-05-06T03:00:00Z')});`;
+    const fixedServer = await startServer({nodeArgs: ['--import', `data:text/javascript,${encodeURIComponent(clock)}`]});
+    t.after(() => fixedServer.stop());
+
+    const original = {...valid, startTime: '11:00', endTime: '12:00'};
+    const create = await fixedServer.api('/api/bookings', {method: 'POST', body: JSON.stringify(original)});
+    assert.equal(create.status, 201);
+
+    const list = async () => (await fixedServer.api('/api/bookings?owner=Nam')).body;
+    const booking = (await list()).find(({date}) => date === original.date);
+    assert.ok(booking);
+
+    for (const startTime of ['09:00', '10:00']) {
+      const moved = await fixedServer.api(`/api/bookings/${booking.id}/reschedule`, {
+        method: 'PATCH',
+        body: JSON.stringify({startTime, endTime: '11:00'}),
+      });
+      assert.equal(moved.status, 409, `New start ${startTime} must be rejected`);
+      const saved = (await list()).find(({id}) => id === booking.id);
+      assert.equal(saved.startTime, original.startTime);
+      assert.equal(saved.endTime, original.endTime);
+    }
+  });
 });

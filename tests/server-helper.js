@@ -17,11 +17,11 @@ const getFreePort = () =>
   });
 
 // Starts the real server with a throwaway database, so server/data.db is never touched.
-export async function startServer() {
+export async function startServer({nodeArgs = []} = {}) {
   const tempDir = mkdtempSync(join(tmpdir(), 'booking-app-test-'));
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, ['server/index.js'], {
+  const child = spawn(process.execPath, [...nodeArgs, 'server/index.js'], {
     cwd: projectRoot,
     env: {...process.env, PORT: String(port), DB_PATH: join(tempDir, 'test.db')},
     stdio: 'ignore',
