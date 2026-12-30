@@ -1,0 +1,67 @@
+
+> test
+> node --test
+
+▶ Booking API
+  ✔ creates a single booking and reflects it in bookings and room availability (20.9899ms)
+  ✔ rejects invalid booking payloads with 400 (6.2609ms)
+  ✔ rejects overlapping bookings in the same room but allows adjacent slots and other rooms (27.5984ms)
+  ✔ handles weekly recurring bookings, validation, and partial conflicts (18.0599ms)
+  ✔ cancels a booking by status and frees the slot for re-booking (47.9629ms)
+  ✔ cancels following occurrences in a weekly series (26.3243ms)
+  ✔ returns 404 when cancelling a non-existent booking (1.1709ms)
+  ✔ (1) allows cancelling a booking that starts in the future (20.9563ms)
+  ✔ (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked (21.9474ms)
+  ✔ (3) cancelling following occurrences only cancels unstarted occurrences (14.6861ms)
+  ✔ returns 404 when rescheduling a non-existent booking (0.9902ms)
+  ✔ rejects invalid time ranges when rescheduling with 400 (12.3439ms)
+  ✔ rejects rescheduling a cancelled booking with 409 and keeps original times (22.0252ms)
+  ✔ rejects rescheduling a past or ongoing booking with 409 and keeps original times (18.8948ms)
+✔ Booking API (498.2844ms)
+▶ date helpers
+  ✔ formatDateVN converts YYYY-MM-DD to DD/MM/YYYY (1.2764ms)
+  ✔ formatDateVN handles empty or non-ISO values gracefully (0.0847ms)
+  ✔ addDaysISO adds days across month and year boundaries (0.7864ms)
+  ✔ generateWeeklyDates returns weekly ISO dates for the given week count (0.691ms)
+  ✔ isBookingNotStarted checks future date and same-day start time (0.1198ms)
+  ✔ isValidTimeRange validates HH:MM format and endTime > startTime (0.1402ms)
+  ✔ reads the current time as Vietnam time on any machine (0.133ms)
+✔ date helpers (4.0411ms)
+▶ Booking API safety
+  ✔ answers 400 and stays alive on broken JSON (13.4695ms)
+  ✔ rejects a title made of spaces only (2.287ms)
+  ✔ rejects a date that does not exist (1.1449ms)
+  ✔ rejects a room that does not exist (1.2021ms)
+  ✔ moves a booking to a free time (19.706ms)
+  ✔ refuses to move a booking onto another one (18.0915ms)
+  ✖ keeps the original time when the new start is at or before the current time (230.8177ms)
+✖ Booking API safety (460.0527ms)
+ℹ tests 28
+ℹ suites 3
+ℹ pass 27
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 589.8443
+
+✖ failing tests:
+
+test at tests\safety.api.test.js:60:3
+✖ keeps the original time when the new start is at or before the current time (230.8177ms)
+  AssertionError [ERR_ASSERTION]: New start 09:00 must be rejected
+
+  200 !== 409
+
+      at TestContext.<anonymous> (file:///D:/Rikkei/AI%20Driven/ss13/homework-session-13-bank/starter-booking-app/tests/safety.api.test.js:80:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+Exit code: 1

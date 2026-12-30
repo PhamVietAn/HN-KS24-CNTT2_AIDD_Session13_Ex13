@@ -1,0 +1,10 @@
+Baseline 138d554 | API thật, mỗi lần chạy dùng SQLite tạm
+POST date 2030-02-31: {"status":400,"body":{"error":"Thông tin chưa hợp lệ"}}
+POST repeat date 9999-12-31, weeks 2: {"status":201,"body":{"ok":true,"createdCount":2,"seriesId":"21f77d1a-143a-4ef7-9952-5eb0acdc33e5","dates":["9999-12-31","+010000-01"]}}
+Dates stored for this series: ["+010000-01","9999-12-31"]
+POST owner " Nam ": {"status":201,"body":{"ok":true}}
+Stored owner: " Nam "
+Shown by GET /api/bookings?owner=Nam: false
+POST date in the past: {"date":"2026-12-28","status":201,"body":{"ok":true}}
+PATCH cancel past booking: {"status":409,"body":{"error":"Không thể hủy lịch đã bắt đầu hoặc đã qua"}}
+Reschedule from a future time today to a started time: {"now":{"date":"2026-12-30","time":"09:35"},"previousStart":"23:58","request":{"startTime":"00:00","endTime":"00:01"},"status":200,"body":{"ok":true,"id":8,"startTime":"00:00","endTime":"00:01"}}

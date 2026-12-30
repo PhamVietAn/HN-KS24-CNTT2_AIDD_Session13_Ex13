@@ -1,0 +1,18 @@
+# Biên bản review
+
+Phạm vi review là ba màn hình đặt phòng, các API liên quan và bộ test của `starter-booking-app` tại commit gốc `138d554`.
+
+Ngày review là 30/12/2026. Hội thoại Codex riêng **Bài 13 · Review độc lập starter-booking-app** có ID `01a2c4cb-f4de-7002-bee2-572f31fe2948`. Số dòng trong bảng tham chiếu mã gốc.
+
+| # | Phát hiện | Mức agent xếp | Đã kiểm bằng cách nào | Phân loại | Quyết định và lý do |
+|---|---|---|---|---|---|
+| 1 | `server/index.js:275` chỉ kiểm tra giờ bắt đầu cũ. Lịch tương lai trong ngày đổi được về giờ đã qua. Lịch phải giữ nguyên và API trả `409` nếu giờ mới đã đến hoặc đã qua. | Cao | API trên mã gốc trả `200` khi đổi từ 23:58 về 00:00 cùng ngày. | Đã xác nhận | Sửa trong bài vì API lưu một lịch mà sau đó không thể đổi giờ hoặc hủy theo quy tắc hiện hành. |
+| 2 | `src/BookingForm.jsx:5,21,185` vẫn cho đặt lịch vào Phòng Sen khi ô chọn phòng trống do tải thất bại. Cần báo lỗi và chờ có lựa chọn hợp lệ trước khi cho gửi. | Cao | Chặn `GET /api/rooms` trong Chromium. Ô chọn có 0 mục, form gửi được và API ghi lịch cho Phòng Sen. | Đã xác nhận | Ghi nhận để xử lý trạng thái tải và lỗi của biểu mẫu. |
+| 3 | `server/index.js:152` và `src/BookingForm.jsx:218` tính lại các tuần trống khi xác nhận, nên có thể tạo thêm buổi ngoài danh sách người dùng vừa đồng ý. Cần đặt đúng các ngày đã xác nhận hoặc hỏi lại khi danh sách thay đổi. | Cao | Mô phỏng ba tuần với tuần thứ hai bị chặn. API báo hai tuần trống, sau khi hủy lịch chặn thì xác nhận tạo ba buổi. | Đã xác nhận | Ghi nhận để xử lý hợp đồng xác nhận giữa form và API. |
+| 4 | `src/RoomsView.jsx:10,49` giữ khung giờ ngày cũ nếu tải ngày mới thất bại. Phải ẩn thông tin và thao tác đặt cho đến khi tải được đúng ngày. | Trung bình | Mở ngày 15/03/2027, đổi sang 16/03/2027 và trả `503`. Ngày lọc đã đổi nhưng khung 09:00–10:00 của ngày cũ vẫn hiện và nút đặt còn bật. | Đã xác nhận | Ghi nhận để sửa cách gắn dữ liệu phòng với ngày lọc. |
+| 5 | `server/index.js:81`, `src/RoomsView.jsx:55` và `src/BookingForm.jsx:5` xử lý ngày lọc rỗng như thể cả ngày còn trống. Cần yêu cầu chọn ngày trước khi hiển thị tình trạng hoặc chuyển sang đặt. | Trung bình | Xóa ngày lọc trong Chromium. Cả ba phòng báo trống và nút đặt chuyển sang ngày mặc định 17/03/2027. | Đã xác nhận | Ghi nhận để xử lý riêng trạng thái chưa chọn ngày. |
+| 6 | `src/MyBookingsView.jsx:83,100` mở hộp xác nhận mà tiêu điểm vẫn ở phía sau. Cần đưa tiêu điểm vào hộp thoại, giữ phím Tab trong hộp và hỗ trợ Escape để quay lại. | Trung bình | Dùng Enter trên nút Hủy lịch, rồi thử Tab và Escape. Tiêu điểm ở ngoài hộp, Escape không đóng hộp. | Đã xác nhận | Ghi nhận để sửa điều khiển bàn phím của hộp thoại. |
+| 7 | `src/MyBookingsView.jsx:49,60` vẫn hiện thao tác hủy cho lịch đơn đã qua. Nếu API từ chối, lỗi nằm phía sau hộp xác nhận. Cần cập nhật thao tác theo trạng thái và hiển thị lỗi ngay trong hộp khi lịch vừa qua giờ. | Trung bình | Tạo lịch đơn ngày hôm kia rồi xác nhận hủy trên web. API trả `409`, hộp vẫn mở và thông báo lỗi ở ngoài hộp. | Đã xác nhận | Ghi nhận cho màn hình Lịch của tôi. Phản hồi `409` của API là hành vi đúng trong trường hợp này. |
+| 8 | `src/date.js:7–10` và `server/index.js:152` có thể tạo ngày lặp nằm ngoài định dạng `YYYY-MM-DD` của API. Cần từ chối chuỗi có ngày vượt phạm vi trước khi ghi. | Bổ sung sau review | Gửi lịch lặp hai tuần từ `9999-12-31`. API trả `201` và lưu `+010000-01` cho buổi thứ hai. | Đã xác nhận | Ghi nhận ca biên để bổ sung kiểm tra toàn bộ chuỗi ngày. |
+
+Bằng chứng kiểm lại nằm trong [log API trên mã gốc](evidence/02-reproduction.txt) và [log API, Chromium cho các phát hiện 2–7](evidence/02b-review-rechecks.txt).

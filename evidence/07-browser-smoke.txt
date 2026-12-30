@@ -1,0 +1,6 @@
+Chromium 160.0.8195.19 | npm run build + node server/index.js + SQLite :memory:
+PASS Phòng họp → lọc ngày 03/02/2027 → đặt Phòng Trúc, form điền đúng phòng và ngày.
+PASS Đặt một buổi → Quay lại giữ Đã đặt → xác nhận hủy → tải lại vẫn Đã hủy.
+PASS Khung giờ đã hủy hiện trống và đặt lại được.
+PASS Đặt lặp hai tuần có một tuần trùng → xác nhận tuần trống → Lịch của tôi hiển thị đúng một buổi ngày 10/02/2027.
+Exit code: 0

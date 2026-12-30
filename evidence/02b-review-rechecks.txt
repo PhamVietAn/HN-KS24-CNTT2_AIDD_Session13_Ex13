@@ -1,0 +1,8 @@
+Baseline 138d554 | API thật + Chromium 160.0.8195.19 | SQLite tạm
+#3 Xác nhận lịch lặp: {"availableDates":["2027-01-20","2027-02-03"],"actualCreated":["2027-01-20","2027-01-27","2027-02-03"]}
+#2 Chặn yêu cầu tải phòng: select có 0 mục, gửi form HTTP 201, DB ghi Phòng Sen.
+#4 Đổi ngày từ 15/03/2027 sang 16/03/2027 và trả 503: vẫn hiện "09:00–10:00 đã đặt" và nút đặt còn bật.
+#5 Xóa ngày lọc: cả 3 phòng báo Còn trống cả ngày, nút đặt chọn ngày 17/03/2027.
+#6 Enter mở hộp hủy: focus ở nút Hủy lịch phía sau, Tab ra ngoài hộp, Escape không đóng.
+#7 Xác nhận hủy lịch đơn đã qua: API trả 409, hộp vẫn mở, lỗi hiển thị bên ngoài hộp.
+Exit code: 0
